@@ -1,9 +1,45 @@
-import { Contact } from '../db/models/contact.js';
+import { Contact } from '../models/contact.js';
+import { calculatePaginationData } from '../utils/calculatePagination.js';
 
-export const getAllContacts = async () => {
-  const contacts = await Contact.find();
+export const getAllContacts = async ({
+  page,
+  perPage,
+  sortBy,
+  sortOrder,
+  type,
+  isFavourite,
+}) => {
+  const skip = (page - 1) * perPage;
 
-  return contacts;
+  const filter = {};
+
+  if (type) {
+    filter.contactType = type;
+  }
+
+  if (typeof isFavourite === 'boolean') {
+    filter.isFavourite = isFavourite;
+  }
+
+  const contactsQuery = Contact.find(filter).sort({
+    [sortBy]: sortOrder,
+  });
+
+  const [contacts, count] = await Promise.all([
+    contactsQuery.skip(skip).limit(perPage),
+    Contact.countDocuments(filter),
+  ]);
+
+  const paginationData = calculatePaginationData({
+    count,
+    page,
+    perPage,
+  });
+
+  return {
+    data: contacts,
+    ...paginationData,
+  };
 };
 
 export const getContactById = async (contactId) => {
@@ -11,6 +47,7 @@ export const getContactById = async (contactId) => {
 
   return contact;
 };
+
 export const createContact = async (payload) => {
   const contact = await Contact.create(payload);
 

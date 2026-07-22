@@ -1,5 +1,5 @@
 {
-  "name": "nodejs-hw-mongodb",
+  "name": "hw4-validation",
   "version": "1.0.0",
   "description": "",
   "type": "module",
@@ -32,6 +32,7 @@
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
     "http-errors": "^2.0.1",
+    "joi": "^18.2.3",
     "mongoose": "^9.7.4",
     "pino": "^10.3.1",
     "pino-http": "^11.0.0"

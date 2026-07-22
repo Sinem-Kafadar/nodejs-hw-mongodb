@@ -1,5 +1,9 @@
 import createHttpError from 'http-errors';
 
+import { parsePaginationParams } from '../utils/parsePagination.js';
+import { parseSortParams } from '../utils/parseSortParams.js';
+import { parseFilterParams } from '../utils/parseFilterParams.js';
+
 import {
   getAllContacts,
   getContactById,
@@ -9,7 +13,15 @@ import {
 } from '../services/contacts.js';
 
 export const getAllContactsController = async (req, res) => {
-  const contacts = await getAllContacts();
+  const pagination = parsePaginationParams(req.query);
+  const sorting = parseSortParams(req.query);
+  const filters = parseFilterParams(req.query);
+
+  const contacts = await getAllContacts({
+    ...pagination,
+    ...sorting,
+    ...filters,
+  });
 
   res.status(200).json({
     status: 200,
