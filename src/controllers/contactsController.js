@@ -2,7 +2,6 @@ import createHttpError from 'http-errors';
 
 import { parsePaginationParams } from '../utils/parsePagination.js';
 import { parseSortParams } from '../utils/parseSortParams.js';
-import { parseFilterParams } from '../utils/parseFilterParams.js';
 
 import {
   getAllContacts,
@@ -15,12 +14,11 @@ import {
 export const getAllContactsController = async (req, res) => {
   const pagination = parsePaginationParams(req.query);
   const sorting = parseSortParams(req.query);
-  const filters = parseFilterParams(req.query);
 
   const contacts = await getAllContacts({
+    userId: req.user._id,
     ...pagination,
     ...sorting,
-    ...filters,
   });
 
   res.status(200).json({
@@ -33,7 +31,7 @@ export const getAllContactsController = async (req, res) => {
 export const getContactByIdController = async (req, res) => {
   const { contactId } = req.params;
 
-  const contact = await getContactById(contactId);
+  const contact = await getContactById(contactId, req.user._id);
 
   if (!contact) {
     throw createHttpError(404, 'Contact not found');
@@ -47,7 +45,10 @@ export const getContactByIdController = async (req, res) => {
 };
 
 export const createContactController = async (req, res) => {
-  const newContact = await createContact(req.body);
+  const newContact = await createContact({
+    ...req.body,
+    userId: req.user._id,
+  });
 
   res.status(201).json({
     status: 201,
@@ -59,7 +60,11 @@ export const createContactController = async (req, res) => {
 export const patchContactController = async (req, res) => {
   const { contactId } = req.params;
 
-  const updatedContact = await updateContact(contactId, req.body);
+  const updatedContact = await updateContact(
+    contactId,
+    req.body,
+    req.user._id,
+  );
 
   if (!updatedContact) {
     throw createHttpError(404, 'Contact not found');
@@ -75,7 +80,7 @@ export const patchContactController = async (req, res) => {
 export const deleteContactController = async (req, res) => {
   const { contactId } = req.params;
 
-  const deletedContact = await deleteContact(contactId);
+  const deletedContact = await deleteContact(contactId, req.user._id);
 
   if (!deletedContact) {
     throw createHttpError(404, 'Contact not found');

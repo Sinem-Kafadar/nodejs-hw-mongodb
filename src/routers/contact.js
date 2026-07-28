@@ -1,12 +1,12 @@
+import { Router } from 'express';
 import { ctrlWrapper } from '../utils/ctrlWrapper.js';
 import { validateBody } from '../middlewares/ValidateBody.js';
 import { isValidId } from '../middlewares/isValidId.js';
-
+import { authenticate } from '../middlewares/authenticate.js';
 import {
   createContactSchema,
   updateContactSchema,
-} from '../validation/contacts.js';
-import { Router } from 'express';
+} from '../validators/contact.js';
 
 import {
   getAllContactsController,
@@ -14,9 +14,10 @@ import {
   createContactController,
   patchContactController,
   deleteContactController,
-} from '../controllers/contacts.js';
+} from '../controllers/contactsController.js';
 
 const router = Router();
+router.use(authenticate);
 
 router.get('/', ctrlWrapper(getAllContactsController));
 router.get(
