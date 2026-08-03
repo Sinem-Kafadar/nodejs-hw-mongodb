@@ -1,5 +1,6 @@
 import { Contact } from '../models/contact.js';
 import { calculatePaginationData } from '../utils/calculatePagination.js';
+import { saveFileToCloudinary } from '../utils/saveFileCloud.js';
 
 export const getAllContacts = async ({
   userId,
@@ -54,19 +55,42 @@ export const getContactById = async (contactId, userId) => {
   return contact;
 };
 
-export const createContact = async (payload) => {
-  const contact = await Contact.create(payload);
+export const createContact = async (payload, file) => {
+  let photo = null;
+
+  if (file) {
+    photo = await saveFileToCloudinary(file);
+  }
+
+  const contact = await Contact.create({
+    ...payload,
+    photo,
+  });
 
   return contact;
 };
 
-export const updateContact = async (contactId, payload, userId) => {
+export const updateContact = async (
+  contactId,
+  payload,
+  userId,
+  file,
+) => {
+  let photo;
+
+  if (file) {
+    photo = await saveFileToCloudinary(file);
+  }
+
   const contact = await Contact.findOneAndUpdate(
     {
       _id: contactId,
       userId,
     },
-    payload,
+    {
+      ...payload,
+      ...(photo && { photo }),
+    },
     {
       new: true,
     },

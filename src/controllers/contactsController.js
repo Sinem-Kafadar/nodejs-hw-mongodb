@@ -44,11 +44,17 @@ export const getContactByIdController = async (req, res) => {
   });
 };
 
-export const createContactController = async (req, res) => {
-  const newContact = await createContact({
-    ...req.body,
-    userId: req.user._id,
-  });
+
+  export const createContactController = async (req, res) => {
+ 
+
+  const newContact = await createContact(
+    {
+      ...req.body,
+      userId: req.user._id,
+    },
+    req.file,
+  );
 
   res.status(201).json({
     status: 201,
@@ -64,6 +70,7 @@ export const patchContactController = async (req, res) => {
     contactId,
     req.body,
     req.user._id,
+    req.file,
   );
 
   if (!updatedContact) {
@@ -88,3 +95,4 @@ export const deleteContactController = async (req, res) => {
 
   res.status(204).send();
 };
+

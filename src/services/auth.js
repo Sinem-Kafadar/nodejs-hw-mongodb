@@ -1,10 +1,17 @@
+import jwt from 'jsonwebtoken';
+import { sendMail } from '../utils/sendMail.js';
+
 import { randomBytes } from 'crypto';
 import bcrypt from 'bcrypt';
 import createHttpError from 'http-errors';
 
 import { User } from '../models/user.js';
 import { Session } from '../models/session.js';
-import { FIFTEEN_MINUTES, THIRTY_DAYS } from '../constants/index.js';
+import {
+  FIFTEEN_MINUTES,
+  THIRTY_DAYS,
+  FIVE_MINUTES,
+} from '../constants/index.js';
 
 export const registerUser = async (payload) => {
   const user = await User.findOne({ email: payload.email });
@@ -33,10 +40,7 @@ export const loginUser = async (payload) => {
     throw createHttpError(401, 'Email or password is incorrect');
   }
 
-  const isPasswordMatch = await bcrypt.compare(
-    payload.password,
-    user.password,
-  );
+  const isPasswordMatch = await bcrypt.compare(payload.password, user.password);
 
   if (!isPasswordMatch) {
     throw createHttpError(401, 'Email or password is incorrect');
@@ -95,4 +99,70 @@ export const logoutUser = async (sessionId) => {
   }
 
   await Session.deleteOne({ _id: sessionId });
+};
+
+export const requestResetToken = async (email) => {
+  const user = await User.findOne({ email });
+
+  if (!user) {
+    throw createHttpError(404, 'User not found!');
+  }
+
+  const resetToken = jwt.sign(
+    {
+      sub: user._id,
+      email,
+    },
+    process.env.JWT_SECRET,
+    {
+      expiresIn: FIVE_MINUTES,
+    },
+  );
+
+  const resetPasswordUrl = `${process.env.APP_DOMAIN}/reset-password?token=${resetToken}`;
+
+  try {
+    await sendMail({
+      from: process.env.SMTP_FROM,
+      to: email,
+      subject: 'Reset your password',
+      html: `
+        <h1>Reset your password</h1>
+        <p>
+          <a href="${resetPasswordUrl}">
+            Click here to reset your password
+          </a>
+        </p>
+      `,
+    });
+  } catch {
+    throw createHttpError(
+      500,
+      'Failed to send the email, please try again later.',
+    );
+  }
+};
+
+export const resetPassword = async ({ token, password }) => {
+  let decoded;
+
+  try {
+    decoded = jwt.verify(token, process.env.JWT_SECRET);
+  } catch {
+    throw createHttpError(401, 'Token is expired or invalid.');
+  }
+
+  const user = await User.findOne({ email: decoded.email });
+
+  if (!user) {
+    throw createHttpError(404, 'User not found!');
+  }
+
+  const encryptedPassword = await bcrypt.hash(password, 10);
+
+  await User.findByIdAndUpdate(user._id, {
+    password: encryptedPassword,
+  });
+
+  await Session.deleteOne({ userId: user._id });
 };
