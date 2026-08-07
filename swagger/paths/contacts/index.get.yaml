@@ -1,0 +1,48 @@
+tags:
+  - Contacts
+
+summary: Tüm kişileri getir
+
+operationId: getContacts
+
+description: Sistemde bulunan kişilerin listesini döndürür.
+
+security:
+  - bearerAuth: []
+
+parameters:
+  - in: query
+    name: page
+    schema:
+      type: integer
+      example: 1
+    description: Sayfa numarası
+
+  - in: query
+    name: perPage
+    schema:
+      type: integer
+      example: 10
+    description: Sayfa başına kayıt sayısı
+
+  - in: query
+    name: sortBy
+    schema:
+      type: string
+      example: _id
+    description: Sıralama yapılacak alan
+
+  - in: query
+    name: sortOrder
+    schema:
+      type: string
+      enum:
+        - asc
+        - desc
+      example: asc
+    description: Sıralama yönü
+
+responses:
+  '200':
+    description: Başarılı
+    

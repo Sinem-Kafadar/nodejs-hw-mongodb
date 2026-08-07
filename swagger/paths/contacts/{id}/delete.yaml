@@ -1,0 +1,22 @@
+tags:
+  - Contacts
+
+summary: Kişiyi sil
+
+operationId: deleteContact
+
+description: Belirtilen contactId'ye sahip kişiyi siler.
+
+security:
+  - bearerAuth: []
+
+parameters:
+  - $ref: ../../../components/parameters/contactId.path.yaml
+
+responses:
+  '204':
+    description: Kişi başarıyla silindi
+
+  '404':
+    $ref: ../../../components/responses/not-found.yaml
+    

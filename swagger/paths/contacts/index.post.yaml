@@ -1,0 +1,56 @@
+tags:
+  - Contacts
+
+summary: Yeni kişi oluştur
+
+operationId: createContact
+
+description: Sisteme yeni bir kişi ekler.
+
+security:
+  - bearerAuth: []
+
+requestBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        type: object
+        properties:
+          name:
+            type: string
+            example: Ahmet Yılmaz
+
+          phoneNumber:
+            type: string
+            example: "+905551112233"
+
+          email:
+            type: string
+            example: ahmet@example.com
+
+          isFavourite:
+            type: boolean
+            example: false
+
+          contactType:
+            type: string
+            enum:
+              - work
+              - home
+              - personal
+            example: personal
+
+          photo:
+            type: string
+            example: https://example.com/photo.jpg
+
+        required:
+          - name
+          - phoneNumber
+          - contactType
+
+responses:
+  '201':
+    description: Başarıyla oluşturuldu
+    

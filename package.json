@@ -1,5 +1,5 @@
 {
-  "name": "hw6-email-and-images",
+  "name": "hw7-swagger",
   "version": "1.0.0",
   "description": "",
   "type": "module",
@@ -8,7 +8,10 @@
     "start": "node src/index.js",
     "dev": "nodemon src/index.js",
     "lint": "eslint .",
-    "lint:fix": "eslint . --fix"
+    "lint:fix": "eslint . --fix",
+    "build": "npm run build-docs",
+    "build-docs": "redocly bundle docs/openapi.yaml --ext json -o docs/swagger.json",
+    "preview-docs": "redocly preview-docs"
   },
   "repository": {
     "type": "git",
@@ -23,6 +26,7 @@
   "homepage": "https://github.com/sinem-kafadar/nodejs-hw-mongodb#readme",
   "devDependencies": {
     "@eslint/js": "^9.2.0",
+    "@redocly/cli": "^1.27.1",
     "eslint": "^9.2.0",
     "globals": "^15.1.0",
     "nodemon": "^3.1.14"
@@ -42,6 +46,7 @@
     "multer": "^2.2.0",
     "nodemailer": "^9.0.3",
     "pino": "^10.3.1",
-    "pino-http": "^11.0.0"
+    "pino-http": "^11.0.0",
+    "swagger-ui-express": "^5.0.1"
   }
 }

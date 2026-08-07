@@ -1,0 +1,57 @@
+tags:
+  - Contacts
+
+summary: Kişiyi güncelle
+
+operationId: updateContact
+
+description: Belirtilen contactId'ye sahip kişiyi günceller.
+
+security:
+  - bearerAuth: []
+
+parameters:
+  - $ref: ../../../components/parameters/contactId.path.yaml
+
+requestBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        type: object
+        properties:
+          name:
+            type: string
+            example: Ahmet Yılmaz
+
+          phoneNumber:
+            type: string
+            example: "+905551112233"
+
+          email:
+            type: string
+            example: ahmet@example.com
+
+          isFavourite:
+            type: boolean
+            example: true
+
+          contactType:
+            type: string
+            enum:
+              - work
+              - home
+              - personal
+            example: work
+
+          photo:
+            type: string
+            example: https://example.com/photo.jpg
+
+responses:
+  '200':
+    description: Başarıyla güncellendi
+
+  '404':
+    $ref: ../../../components/responses/not-found.yaml
+    
