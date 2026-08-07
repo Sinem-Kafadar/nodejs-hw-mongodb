@@ -10,7 +10,7 @@ info:
 
 servers:
   - url: http://localhost:3000
-  - url: https://BURAYA-RENDER-LINKIN.onrender.com
+  - url: https://nodejs-hw-mongodb-d9kf.onrender.com
 
 paths:
   /contacts:
@@ -27,4 +27,3 @@ paths:
     delete:
       $ref: ../swagger/paths/contacts/{id}/delete.yaml
 
-      
